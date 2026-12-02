@@ -1,0 +1,46 @@
+{
+  "name": "nRF_Connect_SDK",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "USERNAME": "${localEnv:USER}"
+    }
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workdir/project,type=bind",
+  "workspaceFolder": "/workdir/project",
+  "features": {
+        // "ghcr.io/devcontainers/features/python:1": {
+        //     "version": "3.12"
+        // },
+        "ghcr.io/devcontainers/features/git:1": {},
+        "ghcr.io/devcontainers/features/sshd:1": {
+            "version": "latest"
+        }
+    },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "streetsidesoftware.code-spell-checker",
+        "ms-python.python",
+        "ms-vscode.cpptools-extension-pack",
+        "ms-vscode.cmake-tools",
+        "mcu-debug.debug-tracker-vscode",
+        "marus25.cortex-debug",
+        "nordic-semiconductor.nrf-connect-extension-pack"
+      ]
+    }
+  },
+  "runArgs": [
+    "--privileged",
+    "--name", "nRF_Connect_SDK"
+  ],
+  "mounts": [
+    // keep the same username and home directory in the container as on the host
+    "source=${localEnv:HOME}/.ssh/authorized_keys,target=${localEnv:HOME}/.ssh/authorized_keys,type=bind,readonly",
+    "source=${localEnv:HOME}/.ssh/config,target=${localEnv:HOME}/.ssh/config,type=bind,readonly",
+    "source=${localEnv:HOME}/.ssh/id_ed25519_github_valentin,target=${localEnv:HOME}/.ssh/id_ed25519_github_valentin,type=bind,readonly",
+    "source=/dev/bus/usb,target=/dev/bus/usb,type=bind"
+  ],
+  "appPort": "2827:2222",
+  "remoteUser": "${localEnv:USER}"
+}
