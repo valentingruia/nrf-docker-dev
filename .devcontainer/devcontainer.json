@@ -10,13 +10,9 @@
   "workspaceMount": "source=${localWorkspaceFolder},target=/workdir/project,type=bind",
   "workspaceFolder": "/workdir/project",
   "features": {
-        // "ghcr.io/devcontainers/features/python:1": {
-        //     "version": "3.12"
-        // },
-        // "ghcr.io/devcontainers/features/git:1": {},
-        //"ghcr.io/devcontainers/features/sshd:1": {
-        //     "version": "latest"
-        //}
+        "ghcr.io/devcontainers/features/sshd:1": {
+             "version": "latest"
+        }
   },
   "customizations": {
     "vscode": {
@@ -42,7 +38,7 @@
     "source=${localEnv:HOME}/.ssh/id_ed25519_github_valentin,target=${localEnv:HOME}/.ssh/id_ed25519_github_valentin,type=bind,readonly",
     "source=/dev/bus/usb,target=/dev/bus/usb,type=bind"
   ],
-  "appPort": "2827:2222",
+//  "appPort": "2230:2222",
   "initializeCommand": "echo \"UID=$(id -u)\nGID=$(id -g)\" > .devcontainer/.env",
   "remoteUser": "${localEnv:USER}"
 }

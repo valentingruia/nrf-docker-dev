@@ -1,7 +1,6 @@
 FROM ubuntu:24.04 as base
 ARG DEBIAN_FRONTEND=noninteractive
 
-ARG sdk_nrf_branch=v2.9-branch
 ARG NCS_VERSION=v3.4.0          # pick the NCS version you want
 ARG HOST_ARCH=amd64
 
@@ -19,7 +18,7 @@ WORKDIR /workdir
 RUN apt-get -y update \
     && apt-get -y upgrade \
     && apt-get -y install --no-install-recommends \
-    sudo vim nano wget unzip \
+    sudo vim nano wget unzip openssh-client \
     git git-lfs clang-format gcc-multilib make libunistring-dev \
     udev usbutils libusb-1.0-0 python3 python3-pip \
     && apt-get -y clean \
@@ -65,8 +64,12 @@ RUN (getent group plugdev >/dev/null || groupadd plugdev) \
 
 # Set path where nrfutil stores command packages, configurations and data
 ENV NRFUTIL_HOME=/opt/nrfutil
-RUN mkdir -p $NRFUTIL_HOME \
-    && chmod -R a+rwX $NRFUTIL_HOME
+RUN mkdir -p ${NRFUTIL_HOME} \
+    && groupadd -f nrfdev \
+    && usermod -aG nrfdev ${USERNAME} \
+    && chgrp -R nrfdev ${NRFUTIL_HOME} \
+    && chmod -R g+rwX ${NRFUTIL_HOME} \
+    && chmod g+s ${NRFUTIL_HOME}
 
 
 # Install nrfutil
@@ -74,14 +77,18 @@ RUN HOST_ARCH_LABEL=$([ "${HOST_ARCH}" = "amd64" ] && echo "x86_64" || echo "aar
     wget -q -O /usr/local/bin/nrfutil "https://files.nordicsemi.com/artifactory/swtools/external/nrfutil/executables/${HOST_ARCH_LABEL}-unknown-linux-gnu/nrfutil" && \
     chmod +x /usr/local/bin/nrfutil
 
+# install the SDK as working user
+#USER ${USERNAME}
+
 # nrfutil commands
 RUN nrfutil install device sdk-manager
 
 # [NOTE] 'nrfutils sdk-manager' could be run after the docker build is run,
 # or the image creation takes as long as 18 minutes.
 
+# TODO: to be uncommented
 # SDK + toolchain (takes several minutes, large image)
-RUN nrfutil sdk-manager install ${NCS_VERSION}
+#RUN nrfutil sdk-manager install ${NCS_VERSION}
 
 # ClangFormat configuration file from the nRF Connect SDK.
 RUN wget -q -O .clang-format https://github.com/nrfconnect/sdk-nrf/blob/main/.clang-format
@@ -95,6 +102,9 @@ RUN wget -q -O .clang-format https://github.com/nrfconnect/sdk-nrf/blob/main/.cl
 
 # Force UTF-8 locale so tmux renders Unicode block characters correctly.
 RUN echo 'export LANG=C.UTF-8' >> /home/$USERNAME/.bashrc
+
+# switch back to root
+#USER root
 
 # Overwrite dash
 RUN rm /bin/sh && ln -s /bin/bash /bin/sh
