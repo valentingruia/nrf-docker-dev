@@ -3,27 +3,27 @@
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
-      "USERNAME": "${localEnv:USER}",
-      "GROUPNAME": "${localEnv:USER}"
+      "NCS_VERSION": "v3.4.0",
+      "HOST_ARCH": "amd64"
     }
   },
   "workspaceMount": "source=${localWorkspaceFolder},target=/workdir/project,type=bind",
   "workspaceFolder": "/workdir/project",
   "features": {
-        "ghcr.io/devcontainers/features/sshd:1": {
-             "version": "latest"
-        }
+        // "ghcr.io/devcontainers/features/sshd:1": {
+        //      "version": "latest"
+        // }
   },
   "customizations": {
     "vscode": {
       "extensions": [
-        "streetsidesoftware.code-spell-checker",
-        "ms-python.python",
-        "ms-vscode.cpptools-extension-pack",
-        "ms-vscode.cmake-tools",
-        "mcu-debug.debug-tracker-vscode",
         "marus25.cortex-debug",
-        "nordic-semiconductor.nrf-connect-extension-pack"
+        "mcu-debug.debug-tracker-vscode",
+        "ms-python.python",
+      //  "ms-vscode.cmake-tools",     // This extension is in conflict with Nordic ones
+        "ms-vscode.cpptools-extension-pack",
+        "nordic-semiconductor.nrf-connect-extension-pack",
+        "streetsidesoftware.code-spell-checker"
       ]
     }
   },
@@ -38,7 +38,7 @@
     "source=${localEnv:HOME}/.ssh/id_ed25519_github_valentin,target=${localEnv:HOME}/.ssh/id_ed25519_github_valentin,type=bind,readonly",
     "source=/dev/bus/usb,target=/dev/bus/usb,type=bind"
   ],
-//  "appPort": "2230:2222",
-  "initializeCommand": "echo \"UID=$(id -u)\nGID=$(id -g)\" > .devcontainer/.env",
-  "remoteUser": "${localEnv:USER}"
+  "appPort": "2222-2226:22",
+  "remoteUser": "${localEnv:ROOT_USER}",
+  "postStartCommand": "/usr/sbin/sshd -e"
 }

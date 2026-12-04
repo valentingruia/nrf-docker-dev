@@ -1,5 +1,4 @@
-# Updated docker container for Nordic Semi
-
+# Updated docker container for Nordic Semiconductor
 
 > [!NOTE]
 > I wanted a container where I could do development work as a regular user. However, I found that **nrfutil** was designed to run as *root*, so using it as another user requires ongoing workarounds.
