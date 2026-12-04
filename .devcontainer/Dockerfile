@@ -32,16 +32,6 @@ RUN passwd -d root \
         /etc/ssh/sshd_config
 
 
-# Set path where nrfutil stores command packages, configurations and data
-ENV NRFUTIL_HOME=/opt/nrfutil
-RUN mkdir -p ${NRFUTIL_HOME} \
-    && chmod -R a+rwX ${NRFUTIL_HOME}
-
-# Install nrfutil
-RUN HOST_ARCH_LABEL=$([ "${HOST_ARCH}" = "amd64" ] && echo "x86_64" || echo "aarch64") \
-    && wget -q -O /usr/local/bin/nrfutil "https://files.nordicsemi.com/artifactory/swtools/external/nrfutil/executables/${HOST_ARCH_LABEL}-unknown-linux-gnu/nrfutil" \
-    && chmod +x /usr/local/bin/nrfutil
-
 # ClangFormat configuration file from the nRF Connect SDK.
 RUN wget -q -O .clang-format https://github.com/nrfconnect/sdk-nrf/blob/main/.clang-format
 
